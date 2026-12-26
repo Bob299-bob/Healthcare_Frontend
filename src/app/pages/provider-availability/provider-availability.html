@@ -1,0 +1,222 @@
+<div class="availability-page">
+  <!-- Page Header -->
+  <div class="page-heading">
+    <div>
+      <h1>Provider Availability</h1>
+      <p>
+        {{
+          canManageAvailability
+            ? 'Manage weekly working hours and appointment slots.'
+            : 'View provider working hours and appointment slots.'
+        }}
+      </p>
+    </div>
+
+    <button *ngIf="canManageAvailability" type="button" class="add-btn" (click)="openForm()">
+      + Add Schedule
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Provider Selection: Admin and ClinicalStaff -->
+  <div *ngIf="canViewAnyProviderSchedule" class="provider-filter">
+    <div class="provider-input">
+      <label for="providerId">Provider ID</label>
+
+      <input
+        id="providerId"
+        type="number"
+        min="1"
+        [(ngModel)]="providerId"
+        (keyup.enter)="loadSchedules()"
+      />
+    </div>
+
+    <button type="button" class="search-btn" (click)="loadSchedules()" [disabled]="isLoading">
+      {{ isLoading ? 'Loading...' : 'Load Schedule' }}
+    </button>
+  </div>
+
+  <!-- Provider's Own Schedule Information -->
+  <div *ngIf="!canViewAnyProviderSchedule && role === 'provider'" class="provider-filter">
+    <div>
+      <label>My Availability</label>
+      <p>Your personal weekly availability schedule.</p>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span>Total Schedules</span>
+      <h2>{{ schedules.length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Active Schedules</span>
+      <h2>{{ activeSchedules }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Inactive Schedules</span>
+      <h2>{{ inactiveSchedules }}</h2>
+    </div>
+  </div>
+
+  <!-- Add / Edit Schedule Form -->
+  <div *ngIf="showForm && canManageAvailability" class="form-card">
+    <div class="form-heading">
+      <div>
+        <h2>
+          {{ editingAvailabilityId !== null ? 'Edit Provider Schedule' : 'Add Weekly Schedule' }}
+        </h2>
+
+        <p>
+          {{
+            editingAvailabilityId !== null
+              ? 'Update the provider working hours.'
+              : 'Enter the provider working hours.'
+          }}
+        </p>
+      </div>
+
+      <button type="button" class="close-btn" (click)="closeForm()" [disabled]="isSaving">×</button>
+    </div>
+
+    <form #scheduleForm="ngForm" (ngSubmit)="saveSchedule()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Provider ID *</label>
+
+          <input type="number" name="formProviderId" [ngModel]="providerId" disabled />
+        </div>
+
+        <div class="form-group">
+          <label>Day of Week *</label>
+
+          <select name="dayOfWeek" [(ngModel)]="form.dayOfWeek" required>
+            <option *ngFor="let day of days" [ngValue]="day.value">
+              {{ day.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Start Time *</label>
+
+          <input type="time" name="startTime" [(ngModel)]="form.startTime" required />
+        </div>
+
+        <div class="form-group">
+          <label>End Time *</label>
+
+          <input type="time" name="endTime" [(ngModel)]="form.endTime" required />
+        </div>
+
+        <div class="form-group">
+          <label>Slot Duration (Minutes) *</label>
+
+          <input
+            type="number"
+            name="slotDurationMinutes"
+            [(ngModel)]="form.slotDurationMinutes"
+            required
+            min="1"
+            max="480"
+            step="1"
+          />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="closeForm()" [disabled]="isSaving">
+          Cancel
+        </button>
+
+        <button type="submit" class="save-btn" [disabled]="isSaving || scheduleForm.invalid">
+          {{
+            isSaving
+              ? 'Saving...'
+              : editingAvailabilityId !== null
+                ? 'Update Schedule'
+                : 'Save Schedule'
+          }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Schedule Table -->
+  <div class="schedule-card">
+    <div class="schedule-heading">
+      <div>
+        <h2>Weekly Schedule</h2>
+        <p>
+          {{ canViewAnyProviderSchedule ? 'Provider ID: ' + providerId : 'My Weekly Availability' }}
+        </p>
+      </div>
+
+      <button type="button" class="refresh-btn" (click)="loadSchedules()" [disabled]="isLoading">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-state">Loading provider schedules...</div>
+
+    <div *ngIf="!isLoading && schedules.length === 0" class="empty-state">
+      <h3>No schedules found</h3>
+      <p>No availability has been added for this provider yet.</p>
+    </div>
+
+    <div *ngIf="!isLoading && schedules.length > 0" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Slot Duration</th>
+            <th>Status</th>
+            <th *ngIf="canManageAvailability">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let schedule of schedules">
+            <td>
+              <strong>{{ schedule.dayName }}</strong>
+            </td>
+
+            <td>{{ formatTime(schedule.startTime) }}</td>
+
+            <td>{{ formatTime(schedule.endTime) }}</td>
+
+            <td>{{ schedule.slotDurationMinutes }} minutes</td>
+
+            <td>
+              <span
+                class="status"
+                [class.active]="schedule.isActive"
+                [class.inactive]="!schedule.isActive"
+              >
+                {{ schedule.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+            <td *ngIf="canManageAvailability">
+              <button type="button" class="edit-btn" (click)="editSchedule(schedule)">Edit</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

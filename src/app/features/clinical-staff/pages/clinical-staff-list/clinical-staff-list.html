@@ -1,0 +1,96 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h2>Clinical Staff</h2>
+      <p>Manage your healthcare clinical staff members.</p>
+    </div>
+
+    <button class="primary-btn" (click)="addStaff()">+ Add Clinical Staff</button>
+  </div>
+
+  <div class="summary-card">
+    <div>
+      <span>Total Clinical Staff</span>
+      <h3>{{ totalCount }}</h3>
+    </div>
+    <button class="secondary-btn" (click)="refresh()">Refresh</button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  }
+
+  <div class="table-card">
+    @if (loading) {
+      <div class="loading">Loading clinical staff...</div>
+    } @else if (staff.length === 0) {
+      <div class="empty-state">No clinical staff records found.</div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Staff ID</th>
+              <th>Name</th>
+              <th>Employee Code</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of staff; track item.staffId) {
+              <tr>
+                <td>#{{ item.staffId }}</td>
+                <td>{{ item.fullName }}</td>
+                <td>{{ item.employeeCode }}</td>
+                <td>{{ item.email }}</td>
+                <td>{{ item.department || 'N/A' }}</td>
+                <td>{{ item.phone || 'N/A' }}</td>
+                <td>
+                  <span
+                    class="status"
+                    [class.active]="item.isActive"
+                    [class.inactive]="!item.isActive"
+                  >
+                    {{ item.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <button type="button" class="view-btn" (click)="viewStaff(item.staffId)">
+                    View
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <div class="pagination">
+    <span> Page {{ pageNumber }} of {{ totalPages || 1 }} </span>
+
+    <div>
+      <button
+        class="secondary-btn"
+        [disabled]="pageNumber <= 1 || loading"
+        (click)="previousPage()"
+      >
+        Previous
+      </button>
+
+      <button
+        class="secondary-btn"
+        [disabled]="pageNumber >= totalPages || loading"
+        (click)="nextPage()"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</div>

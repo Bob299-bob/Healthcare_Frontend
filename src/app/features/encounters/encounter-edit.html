@@ -1,0 +1,161 @@
+<div class="edit-page">
+  <div class="page-header">
+    <div>
+      <h1>Edit Encounter</h1>
+      <p>Update patient consultation and treatment information.</p>
+    </div>
+
+    <button class="back-btn" type="button" (click)="goBack()">← Back to Encounters</button>
+  </div>
+
+  <div class="message error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="message success-message" *ngIf="successMessage">
+    {{ successMessage }}
+
+    <button type="button" class="success-back-btn" (click)="goBack()">Back to Encounters</button>
+  </div>
+
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loader"></div>
+    <p>Loading encounter details...</p>
+  </div>
+
+  <div class="form-card" *ngIf="!isLoading && !successMessage && encounterId > 0">
+    <!-- Encounter Information -->
+    <div class="form-section">
+      <h2>Encounter Information</h2>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Encounter ID</label>
+          <strong>#{{ encounterId }}</strong>
+        </div>
+
+        <div class="info-item">
+          <label>Appointment ID</label>
+          <strong>#{{ appointmentId }}</strong>
+        </div>
+
+        <div class="info-item">
+          <label>Patient Name</label>
+          <strong>{{ patientName }}</strong>
+        </div>
+
+        <div class="info-item">
+          <label>Provider Name</label>
+          <strong>{{ providerName }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clinical Information -->
+    <div class="form-section">
+      <h2>Clinical Information</h2>
+
+      <div class="form-group">
+        <label for="symptoms"> Symptoms <span>*</span> </label>
+
+        <textarea
+          id="symptoms"
+          name="symptoms"
+          [(ngModel)]="form.symptoms"
+          rows="3"
+          maxlength="2000"
+          placeholder="Enter patient symptoms"
+        >
+        </textarea>
+
+        <small>2–2000 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="diagnosis"> Diagnosis <span>*</span> </label>
+
+        <textarea
+          id="diagnosis"
+          name="diagnosis"
+          [(ngModel)]="form.diagnosis"
+          rows="3"
+          maxlength="2000"
+          placeholder="Enter diagnosis"
+        >
+        </textarea>
+
+        <small>2–2000 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="clinicalNotes"> Clinical Notes <span>*</span> </label>
+
+        <textarea
+          id="clinicalNotes"
+          name="clinicalNotes"
+          [(ngModel)]="form.clinicalNotes"
+          rows="4"
+          maxlength="5000"
+          placeholder="Enter clinical observations and notes"
+        >
+        </textarea>
+
+        <small>2–5000 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="treatmentPlan"> Treatment Plan <span>*</span> </label>
+
+        <textarea
+          id="treatmentPlan"
+          name="treatmentPlan"
+          [(ngModel)]="form.treatmentPlan"
+          rows="3"
+          maxlength="2000"
+          placeholder="Enter treatment plan"
+        >
+        </textarea>
+
+        <small>2–2000 characters</small>
+      </div>
+    </div>
+
+    <!-- Follow-up and Status -->
+    <div class="form-section">
+      <h2>Follow-up and Status</h2>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="followUpDate">Follow-up Date</label>
+
+          <input
+            type="date"
+            id="followUpDate"
+            name="followUpDate"
+            [(ngModel)]="form.followUpDate"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="status"> Encounter Status <span>*</span> </label>
+
+          <select id="status" name="status" [(ngModel)]="form.status">
+            <option value="InProgress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="button" class="cancel-btn" (click)="goBack()" [disabled]="isSaving">
+        Cancel
+      </button>
+
+      <button type="button" class="save-btn" (click)="updateEncounter()" [disabled]="isSaving">
+        {{ isSaving ? 'Updating...' : 'Update Encounter' }}
+      </button>
+    </div>
+  </div>
+</div>

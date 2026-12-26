@@ -1,0 +1,188 @@
+<div class="booking-page">
+  <div class="page-heading">
+    <div>
+      <h1>Book Appointment</h1>
+      <p>Schedule a new patient appointment.</p>
+    </div>
+
+    <a routerLink="/appointments" class="back-btn"> Back to Appointments </a>
+  </div>
+
+  <div class="booking-card">
+    <div class="section-heading">
+      <h2>Appointment Information</h2>
+      <p>Fill in the details below to schedule an appointment.</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="message error-message" role="alert">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="message success-message" role="status">
+      {{ successMessage }}
+    </div>
+
+    <form (ngSubmit)="submitAppointment()" #appointmentForm="ngForm">
+      <!-- Patient Selection: ClinicalStaff Only -->
+      <div class="form-group" *ngIf="isClinicalStaff">
+        <label for="patientId"> Select Patient <span>*</span> </label>
+
+        <select
+          id="patientId"
+          name="patientId"
+          [(ngModel)]="patientId"
+          required
+          [disabled]="isLoadingPatients || isSubmitting || patients.length === 0"
+        >
+          <option [ngValue]="0">
+            {{
+              isLoadingPatients
+                ? 'Loading patients...'
+                : patients.length === 0
+                  ? 'No active patients available'
+                  : 'Select Patient'
+            }}
+          </option>
+
+          <option *ngFor="let patient of patients" [ngValue]="patient.patientId">
+            {{ patient.firstName }} {{ patient.lastName }} - {{ patient.email }}
+          </option>
+        </select>
+
+        <small *ngIf="!isLoadingPatients && patients.length === 0">
+          No active patients are available for appointment booking.
+        </small>
+      </div>
+
+      <!-- Provider Selection -->
+      <div class="form-group">
+        <label for="providerId"> Select Provider <span>*</span> </label>
+
+        <select
+          id="providerId"
+          name="providerId"
+          [(ngModel)]="providerId"
+          (ngModelChange)="onProviderChange()"
+          required
+          [disabled]="isLoadingProviders || isSubmitting || providers.length === 0"
+        >
+          <option [ngValue]="0">
+            {{
+              isLoadingProviders
+                ? 'Loading providers...'
+                : providers.length === 0
+                  ? 'No active providers available'
+                  : 'Select Provider'
+            }}
+          </option>
+
+          <option *ngFor="let provider of providers" [ngValue]="provider.providerId">
+            {{ provider.fullName }} - {{ provider.specializationName }}
+          </option>
+        </select>
+
+        <small *ngIf="!isLoadingProviders && providers.length === 0">
+          No active providers are available for appointment booking.
+        </small>
+      </div>
+
+      <!-- Appointment Date -->
+      <div class="form-group">
+        <label for="appointmentDate"> Appointment Date <span>*</span> </label>
+
+        <input
+          type="date"
+          id="appointmentDate"
+          name="appointmentDate"
+          [(ngModel)]="appointmentDate"
+          [min]="minDate"
+          (ngModelChange)="onDateChange()"
+          required
+          [disabled]="isSubmitting"
+        />
+      </div>
+
+      <!-- Available Time Slots -->
+      <div class="form-group slot-group">
+        <label> Available Time Slots <span>*</span> </label>
+
+        <div *ngIf="!providerId" class="slot-info">Please select a provider first.</div>
+
+        <div *ngIf="providerId && isLoadingSlots" class="slot-info">Loading available slots...</div>
+
+        <div *ngIf="providerId && !isLoadingSlots && availableSlots.length === 0" class="slot-info">
+          No available slots for this date. Please select another date.
+        </div>
+
+        <div class="slots-container" *ngIf="availableSlots.length > 0">
+          <button
+            type="button"
+            *ngFor="let slot of availableSlots"
+            class="slot-btn"
+            [class.selected]="selectedSlot === slot.startDateTime"
+            (click)="selectSlot(slot)"
+            [disabled]="isSubmitting"
+          >
+            {{ slot.displayTime }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Appointment Type -->
+      <div class="form-group">
+        <label for="appointmentType"> Appointment Type <span>*</span> </label>
+
+        <select
+          id="appointmentType"
+          name="appointmentType"
+          [(ngModel)]="appointmentType"
+          required
+          [disabled]="isSubmitting"
+        >
+          <option value="Regular">Regular</option>
+          <option value="Emergency">Emergency</option>
+        </select>
+      </div>
+
+      <!-- Reason for Visit -->
+      <div class="form-group">
+        <label for="reasonForVisit"> Reason for Visit <span>*</span> </label>
+
+        <textarea
+          id="reasonForVisit"
+          name="reasonForVisit"
+          [(ngModel)]="reasonForVisit"
+          placeholder="Enter reason for appointment..."
+          minlength="5"
+          maxlength="500"
+          rows="4"
+          required
+          [disabled]="isSubmitting"
+        ></textarea>
+
+        <small> {{ reasonForVisit.length }}/500 characters </small>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <a routerLink="/appointments" class="cancel-btn"> Cancel </a>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="
+            isSubmitting ||
+            isLoadingSlots ||
+            isLoadingProviders ||
+            (isClinicalStaff && isLoadingPatients) ||
+            !appointmentForm.valid
+          "
+        >
+          {{ isSubmitting ? 'Booking...' : 'Book Appointment' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

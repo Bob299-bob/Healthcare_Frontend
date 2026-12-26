@@ -1,0 +1,289 @@
+<div class="appointments-page">
+  <div class="page-heading">
+    <div>
+      <h1>Appointments Management</h1>
+      <p>View and manage patient appointments.</p>
+    </div>
+
+    <div class="heading-actions">
+      <button *ngIf="canBookAppointment()" type="button" class="add-btn" (click)="addAppointment()">
+        + Add Appointment
+      </button>
+
+      <button
+        type="button"
+        class="refresh-btn"
+        (click)="refreshAppointments()"
+        [disabled]="isLoading"
+      >
+        {{ isLoading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span>Total Appointments</span>
+      <h2>{{ totalCount }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Scheduled</span>
+      <h2>{{ scheduledCount }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Completed</span>
+      <h2>{{ completedCount }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Cancelled</span>
+      <h2>{{ cancelledCount }}</h2>
+    </div>
+  </div>
+
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="table-section">
+    <div class="table-heading">
+      <div>
+        <h2>All Appointments</h2>
+        <p>Manage and monitor patient appointments.</p>
+      </div>
+
+      <div class="page-size">
+        <label for="pageSize">Show</label>
+
+        <select id="pageSize" [value]="pageSize" (change)="changePageSize($event)">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+
+        <span>entries</span>
+      </div>
+    </div>
+
+    <div class="loading" *ngIf="isLoading">Loading appointments...</div>
+
+    <div class="table-container" *ngIf="!isLoading">
+      <table *ngIf="appointments.length > 0; else emptyState">
+        <thead>
+          <tr>
+            <th>Appointment ID</th>
+            <th>Patient</th>
+            <th>Provider</th>
+            <th>Date</th>
+            <th>Time (IST)</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Reason</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let appointment of appointments">
+            <td>
+              <span class="appointment-id"> #{{ appointment.appointmentId }} </span>
+            </td>
+
+            <td>
+              <div class="person-info">
+                <strong>{{ appointment.patientName }}</strong>
+                <small>ID: {{ appointment.patientId }}</small>
+              </div>
+            </td>
+
+            <td>
+              <div class="person-info">
+                <strong>{{ appointment.providerName }}</strong>
+                <small>ID: {{ appointment.providerId }}</small>
+              </div>
+            </td>
+
+            <td>
+              {{ formatIstDate(appointment.appointmentDateTime) }}
+            </td>
+
+            <td>
+              <div class="time-info">
+                <span>
+                  {{ formatIstTime(appointment.appointmentDateTime) }}
+                </span>
+                <small> to {{ formatIstTime(appointment.appointmentEndDateTime) }} </small>
+              </div>
+            </td>
+
+            <td>
+              <span
+                class="type-badge"
+                [class.emergency]="
+                  (appointment.appointmentType || '').toLowerCase() === 'emergency'
+                "
+              >
+                {{ appointment.appointmentType }}
+              </span>
+            </td>
+
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(appointment.status)">
+                {{ appointment.status }}
+              </span>
+            </td>
+
+            <td class="reason-cell">
+              {{ appointment.reasonForVisit || 'Not provided' }}
+            </td>
+
+            <td>
+              <div class="appointment-actions">
+                <button
+                  *ngIf="canViewDetails()"
+                  type="button"
+                  class="view-btn"
+                  (click)="viewAppointment(appointment.appointmentId)"
+                >
+                  View Details
+                </button>
+
+                <!-- Show only after scheduled end time has passed. -->
+                <button
+                  *ngIf="canCompleteAppointment(appointment)"
+                  type="button"
+                  class="complete-btn"
+                  (click)="openCompleteModal(appointment)"
+                  title="Complete this appointment"
+                >
+                  Complete Appointment
+                </button>
+
+                <span *ngIf="!canViewDetails() && !isProvider()">—</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ng-template #emptyState>
+        <div class="empty-state">
+          <h3>No Appointments Found</h3>
+          <p>There are currently no appointments available.</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="pagination" *ngIf="!isLoading && appointments.length > 0">
+      <div class="pagination-info">
+        Showing
+        {{ (pageNumber - 1) * pageSize + 1 }}
+        to
+        {{ (pageNumber - 1) * pageSize + appointments.length }}
+        of
+        {{ totalCount }}
+        appointments
+      </div>
+
+      <div class="pagination-buttons">
+        <button type="button" (click)="previousPage()" [disabled]="!hasPreviousPage || isLoading">
+          Previous
+        </button>
+
+        <span class="page-number"> Page {{ pageNumber }} of {{ totalPages }} </span>
+
+        <button type="button" (click)="nextPage()" [disabled]="!hasNextPage || isLoading">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Complete Appointment Confirmation Modal -->
+<div class="modal-backdrop" *ngIf="isCompleteModalOpen" (click)="closeCompleteModal()">
+  <div
+    class="confirmation-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="completeModalTitle"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <h2 id="completeModalTitle">Complete Appointment</h2>
+
+      <button
+        type="button"
+        class="modal-close-btn"
+        (click)="closeCompleteModal()"
+        [disabled]="isCompleting"
+        aria-label="Close"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedAppointment">
+      <p>Are you sure you want to mark this appointment as completed?</p>
+
+      <div class="modal-appointment-details">
+        <div>
+          <span>Appointment ID</span>
+          <strong>#{{ selectedAppointment.appointmentId }}</strong>
+        </div>
+
+        <div>
+          <span>Patient</span>
+          <strong>{{ selectedAppointment.patientName }}</strong>
+        </div>
+
+        <div>
+          <span>Appointment Date</span>
+          <strong>
+            {{ formatIstDate(selectedAppointment.appointmentDateTime) }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Appointment Time (IST)</span>
+          <strong>
+            {{ formatIstTime(selectedAppointment.appointmentDateTime) }}
+            -
+            {{ formatIstTime(selectedAppointment.appointmentEndDateTime) }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="alert error" *ngIf="completionErrorMessage">
+        {{ completionErrorMessage }}
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="cancel-modal-btn"
+        (click)="closeCompleteModal()"
+        [disabled]="isCompleting"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="confirm-complete-btn"
+        (click)="confirmCompleteAppointment()"
+        [disabled]="isCompleting"
+      >
+        {{ isCompleting ? 'Completing...' : 'Confirm Completion' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,126 @@
+<div class="dashboard-layout">
+  <!-- Mobile Sidebar Overlay -->
+  <div class="sidebar-overlay" *ngIf="isSidebarOpen" (click)="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.sidebar-open]="isSidebarOpen">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-icon">H</div>
+
+      <div class="brand-text">
+        <h2>HealthCare</h2>
+        <p>Management System</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-sidebar"
+        (click)="closeSidebar()"
+        aria-label="Close sidebar"
+      >
+        ×
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidebar-section">
+      <p class="menu-heading">MAIN MENU</p>
+
+      <a
+        *ngFor="let item of menuItems"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+        class="menu-item"
+        (click)="closeSidebar()"
+      >
+        <span class="menu-icon">{{ item.icon }}</span>
+        <span>{{ item.label }}</span>
+      </a>
+    </div>
+
+    <!-- Sidebar Bottom -->
+    <div class="sidebar-bottom">
+      <div class="user-profile">
+        <div class="user-avatar">
+          {{ userInitial }}
+        </div>
+
+        <div class="user-info">
+          <h4>{{ role }}</h4>
+          <p>Healthcare Account</p>
+        </div>
+      </div>
+
+      <button type="button" class="logout-button" (click)="logout()">
+        <span class="logout-icon">↪</span>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <button
+          type="button"
+          class="menu-toggle"
+          (click)="toggleSidebar()"
+          aria-label="Open sidebar"
+        >
+          ☰
+        </button>
+
+        <!-- Healthcare Management Home Button -->
+        <button
+          type="button"
+          class="header-title home-title"
+          (click)="goHome()"
+          title="Go to Home"
+          aria-label="Healthcare Management Home"
+        >
+          <h2>Healthcare Management</h2>
+          <p>Manage your healthcare activities</p>
+        </button>
+      </div>
+
+      <!-- Header Right -->
+      <div class="header-right">
+        <!-- Notifications -->
+        <app-notification-bell></app-notification-bell>
+
+        <!-- Role -->
+        <span class="role-badge">
+          {{ role }}
+        </span>
+      </div>
+    </header>
+
+    <!-- Routed Pages -->
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+
+  <!-- DocBrain AI Floating Assistant -->
+  <button
+    type="button"
+    class="docbrain-float"
+    routerLink="/docbrain"
+    title="Open DocBrain AI Assistant"
+    aria-label="Open DocBrain AI Assistant"
+    (click)="closeSidebar()"
+  >
+    <span class="docbrain-icon">✦</span>
+
+    <span class="docbrain-text">
+      <strong>DocBrain AI</strong>
+      <small>Ask your medical documents</small>
+    </span>
+
+    <span class="docbrain-arrow">→</span>
+  </button>
+</div>

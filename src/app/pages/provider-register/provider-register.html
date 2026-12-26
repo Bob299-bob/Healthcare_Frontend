@@ -1,0 +1,168 @@
+<div class="register-page">
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <h1>Register Provider</h1>
+      <p>Add a new healthcare provider to the system.</p>
+    </div>
+
+    <a routerLink="/providers" class="back-btn"> ← Back to Providers </a>
+  </div>
+
+  <!-- Registration Form -->
+  <div class="form-card">
+    <div *ngIf="successMessage" class="success-message">
+      {{ successMessage }}
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <form #providerForm="ngForm" (ngSubmit)="registerProvider()">
+      <!-- Account Information -->
+      <div class="form-section">
+        <h3>Account Information</h3>
+
+        <p class="section-description">Enter the provider's account details.</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name <span>*</span></label>
+
+            <input
+              type="text"
+              name="fullName"
+              [(ngModel)]="provider.fullName"
+              required
+              minlength="2"
+              maxlength="150"
+              placeholder="Dr. Rahul Sharma"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Email Address <span>*</span></label>
+
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="provider.email"
+              required
+              maxlength="150"
+              placeholder="provider@example.com"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Password <span>*</span></label>
+
+            <input
+              type="password"
+              name="password"
+              [(ngModel)]="provider.password"
+              required
+              minlength="8"
+              maxlength="72"
+              placeholder="Minimum 8 characters"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number</label>
+
+            <input
+              type="tel"
+              name="phone"
+              [(ngModel)]="provider.phone"
+              maxlength="20"
+              placeholder="Enter phone number"
+            />
+
+            <small>Optional field</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- Professional Information -->
+      <div class="form-section">
+        <h3>Professional Information</h3>
+
+        <p class="section-description">Enter the provider's professional details.</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>First Name <span>*</span></label>
+
+            <input
+              type="text"
+              name="firstName"
+              [(ngModel)]="provider.firstName"
+              required
+              minlength="2"
+              maxlength="75"
+              placeholder="Rahul"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Last Name <span>*</span></label>
+
+            <input
+              type="text"
+              name="lastName"
+              [(ngModel)]="provider.lastName"
+              required
+              minlength="2"
+              maxlength="75"
+              placeholder="Sharma"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Specialization ID <span>*</span></label>
+
+            <input
+              type="number"
+              name="specializationId"
+              [(ngModel)]="provider.specializationId"
+              required
+              min="1"
+              step="1"
+              placeholder="Enter specialization ID"
+            />
+
+            <small>Enter an existing specialization ID.</small>
+          </div>
+
+          <div class="form-group">
+            <label>License Number <span>*</span></label>
+
+            <input
+              type="text"
+              name="licenseNumber"
+              [(ngModel)]="provider.licenseNumber"
+              required
+              minlength="3"
+              maxlength="50"
+              placeholder="MED-LIC-1002"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="resetForm()" [disabled]="isLoading">
+          Reset
+        </button>
+
+        <button type="submit" class="submit-btn" [disabled]="isLoading || providerForm.invalid">
+          {{ isLoading ? 'Registering...' : 'Register Provider' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

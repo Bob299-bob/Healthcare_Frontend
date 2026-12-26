@@ -1,0 +1,122 @@
+<div class="docbrain-page">
+  <div class="page-header">
+    <div>
+      <h2>DocBrain AI Assistant</h2>
+      <p>Upload medical documents and ask questions using AI.</p>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="alert success">
+    {{ successMessage }}
+  </div>
+
+  <section class="upload-card">
+    <div class="section-heading">
+      <h3>Upload Document</h3>
+      <span>PDF only · Maximum 10 MB</span>
+    </div>
+
+    <div class="upload-area">
+      <div class="upload-icon">PDF</div>
+
+      <h4>Select a medical document</h4>
+      <p>Choose a PDF file from your device.</p>
+
+      <input
+        #fileInput
+        type="file"
+        accept=".pdf,application/pdf"
+        (change)="onFileSelected($event)"
+      />
+
+      <div *ngIf="selectedFile" class="selected-file">
+        <span>{{ selectedFile.name }}</span>
+        <button
+          type="button"
+          class="remove-button"
+          (click)="selectedFile = null; fileInput.value = ''"
+        >
+          Remove
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="!selectedFile || isUploading"
+        (click)="uploadDocument()"
+      >
+        {{ isUploading ? 'Uploading...' : 'Upload PDF' }}
+      </button>
+    </div>
+  </section>
+
+  <section class="document-card" *ngIf="documentName">
+    <div>
+      <span class="document-label">Uploaded Document</span>
+      <h3>{{ documentName }}</h3>
+    </div>
+
+    <div class="chunk-info">
+      <strong>{{ totalChunks }}</strong>
+      <span>Document Chunks</span>
+    </div>
+  </section>
+
+  <section class="chat-card">
+    <div class="section-heading">
+      <div>
+        <h3>Ask DocBrain</h3>
+        <p>Ask questions about your uploaded document.</p>
+      </div>
+    </div>
+
+    <div class="chat-body">
+      <div *ngIf="!documentName" class="empty-state">
+        <h4>No document uploaded</h4>
+        <p>Upload a PDF document to start asking questions.</p>
+      </div>
+
+      <div *ngIf="documentName && messages.length === 0" class="empty-state">
+        <h4>Your document is ready</h4>
+        <p>Enter a question below to get started.</p>
+      </div>
+
+      <div *ngFor="let message of messages" class="conversation">
+        <div class="question-message">
+          <span>You</span>
+          <p>{{ message.question }}</p>
+        </div>
+
+        <div class="answer-message">
+          <span>DocBrain AI</span>
+          <p>{{ message.answer }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="isAsking" class="loading-message">DocBrain is preparing your answer...</div>
+    </div>
+
+    <form class="chat-input" (ngSubmit)="askQuestion()">
+      <input
+        type="text"
+        name="question"
+        [(ngModel)]="question"
+        placeholder="Ask something about your document..."
+        [disabled]="!documentName || isAsking"
+      />
+
+      <button
+        type="submit"
+        class="primary-button"
+        [disabled]="!documentName || !question.trim() || isAsking"
+      >
+        {{ isAsking ? 'Please wait...' : 'Ask AI' }}
+      </button>
+    </form>
+  </section>
+</div>

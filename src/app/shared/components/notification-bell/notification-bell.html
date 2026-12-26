@@ -1,0 +1,66 @@
+<div class="notification-wrapper">
+  <button
+    type="button"
+    class="notification-bell"
+    (click)="toggleDropdown()"
+    aria-label="Notifications"
+    [attr.aria-expanded]="isOpen"
+  >
+    <span class="bell-icon">🔔</span>
+
+    <span class="notification-count" *ngIf="unreadCount > 0">
+      {{ unreadCount > 99 ? '99+' : unreadCount }}
+    </span>
+  </button>
+
+  <div class="notification-dropdown" *ngIf="isOpen">
+    <div class="notification-header">
+      <h3>Notifications</h3>
+
+      <button
+        type="button"
+        class="mark-all-btn"
+        *ngIf="notifications.length > 0"
+        (click)="markAllAsRead()"
+      >
+        Mark all as read
+      </button>
+    </div>
+
+    <div class="notification-loading" *ngIf="isLoading">Loading notifications...</div>
+
+    <div class="notification-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div
+      class="notification-empty"
+      *ngIf="!isLoading && !errorMessage && notifications.length === 0"
+    >
+      No new notifications.
+    </div>
+
+    <div class="notification-item" *ngFor="let notification of notifications">
+      <div class="notification-content">
+        <strong>{{ notification.title }}</strong>
+
+        <p>{{ notification.message }}</p>
+
+        <small>{{ formatDate(notification.createdAt) }}</small>
+      </div>
+
+      <div class="notification-actions">
+        <button type="button" class="read-btn" (click)="markAsRead(notification)">Mark read</button>
+
+        <button
+          type="button"
+          class="view-btn"
+          *ngIf="notification.appointmentId"
+          (click)="openAppointment(notification)"
+        >
+          View
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

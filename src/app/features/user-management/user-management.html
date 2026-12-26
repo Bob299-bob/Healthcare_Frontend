@@ -1,0 +1,198 @@
+<div class="user-management">
+  <div class="page-header">
+    <div>
+      <h2>User Management</h2>
+      <p>Manage all registered users and their account status.</p>
+    </div>
+
+    <div class="total-users">
+      <span>Total Users</span>
+      <strong>{{ totalCount }}</strong>
+    </div>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert success-alert">
+      {{ successMessage }}
+      <button type="button" (click)="successMessage = ''">×</button>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert error-alert">
+      {{ errorMessage }}
+      <button type="button" (click)="errorMessage = ''">×</button>
+    </div>
+  }
+
+  <div class="table-container">
+    <div class="table-header">
+      <h3>All Users</h3>
+      <span>{{ users.length }} users on this page</span>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading users...</p>
+      </div>
+    } @else if (users.length === 0) {
+      <div class="empty-state">
+        <h3>No users found</h3>
+        <p>There are no registered users to display.</p>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Contact</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Joined Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (user of users; track user.userId) {
+              <tr>
+                <td>
+                  <div class="user-info">
+                    <div class="avatar">
+                      {{ user.fullName.charAt(0).toUpperCase() }}
+                    </div>
+                    <div>
+                      <strong>{{ user.fullName }}</strong>
+                      <small>ID: {{ user.userId }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="contact-info">
+                    <span>{{ user.email }}</span>
+                    <small>{{ user.phone || 'No phone' }}</small>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="role-badge">
+                    {{ user.roleName }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.active]="user.isActive"
+                    [class.inactive]="!user.isActive"
+                  >
+                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ user.createdAt | date: 'dd MMM yyyy' }}
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button type="button" class="view-btn" (click)="viewUser(user)">View</button>
+
+                    <button
+                      type="button"
+                      class="status-btn"
+                      [class.deactivate-btn]="user.isActive"
+                      [class.activate-btn]="!user.isActive"
+                      (click)="openStatusModal(user)"
+                    >
+                      {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <span> Page {{ pageNumber }} of {{ totalPages }} ({{ totalCount }} users) </span>
+
+        <div class="pagination-buttons">
+          <button type="button" [disabled]="pageNumber === 1 || isLoading" (click)="previousPage()">
+            Previous
+          </button>
+
+          <button
+            type="button"
+            [disabled]="pageNumber >= totalPages || isLoading"
+            (click)="nextPage()"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showStatusModal && selectedUser) {
+  <div class="modal-backdrop" (click)="closeStatusModal()">
+    <div class="confirmation-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ getStatusAction() }} User</h3>
+
+        <button
+          type="button"
+          class="close-btn"
+          [disabled]="isUpdating"
+          (click)="closeStatusModal()"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p>{{ getStatusMessage() }}</p>
+
+        <div class="selected-user">
+          <strong>{{ selectedUser.fullName }}</strong>
+          <small>{{ selectedUser.email }}</small>
+        </div>
+
+        @if (selectedUser.isActive) {
+          <p class="warning-text">This user will no longer be able to access the system.</p>
+        } @else {
+          <p class="info-text">This user will regain access to the system.</p>
+        }
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isUpdating"
+          (click)="closeStatusModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="confirm-btn"
+          [class.deactivate-btn]="selectedUser.isActive"
+          [class.activate-btn]="!selectedUser.isActive"
+          [disabled]="isUpdating"
+          (click)="confirmStatusChange()"
+        >
+          {{ isUpdating ? 'Please wait...' : 'Confirm' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

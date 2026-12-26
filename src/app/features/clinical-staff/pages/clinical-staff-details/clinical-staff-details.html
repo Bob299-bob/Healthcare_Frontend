@@ -1,0 +1,89 @@
+<div class="details-page">
+  <div class="page-header">
+    <div>
+      <h2>Clinical Staff Details</h2>
+      <p>View complete clinical staff information.</p>
+    </div>
+
+    <button type="button" class="back-btn" (click)="goBack()">Back to Staff List</button>
+  </div>
+
+  <div class="message loading" *ngIf="isLoading">Loading clinical staff details...</div>
+
+  <div class="message error" *ngIf="!isLoading && errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="details-card" *ngIf="!isLoading && staff">
+    <div class="profile-header">
+      <div class="avatar">
+        {{ staff.fullName.charAt(0).toUpperCase() }}
+      </div>
+
+      <div>
+        <h3>{{ staff.fullName }}</h3>
+        <p>{{ staff.email }}</p>
+      </div>
+
+      <span class="status" [class.active]="staff.isActive" [class.inactive]="!staff.isActive">
+        {{ staff.isActive ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+
+    <div class="details-grid">
+      <div class="detail-item">
+        <label>Staff ID</label>
+        <p>{{ staff.staffId }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>User ID</label>
+        <p>{{ staff.userId }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Full Name</label>
+        <p>{{ staff.fullName }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Email Address</label>
+        <p>{{ staff.email }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>First Name</label>
+        <p>{{ staff.firstName }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Last Name</label>
+        <p>{{ staff.lastName }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Employee Code</label>
+        <p>{{ staff.employeeCode }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Department</label>
+        <p>{{ staff.department || 'Not provided' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Phone Number</label>
+        <p>{{ staff.phone || 'Not provided' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Account Status</label>
+        <p>{{ staff.isActive ? 'Active' : 'Inactive' }}</p>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <button type="button" class="back-btn" (click)="goBack()">Back to Staff List</button>
+    </div>
+  </div>
+</div>

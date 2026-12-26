@@ -1,0 +1,289 @@
+<div class="encounters-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Encounter Management</h1>
+      <p>View and manage patient consultation records.</p>
+    </div>
+
+    <div class="header-actions">
+      <button *ngIf="isProvider" class="create-btn" routerLink="/encounters/create">
+        + Create Encounter
+      </button>
+
+      <button class="refresh-btn" (click)="refresh()" [disabled]="isLoading">
+        <span>↻</span> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon total-icon">📋</div>
+      <div>
+        <p>Total Encounters</p>
+        <h2>{{ totalCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon completed-icon">✓</div>
+      <div>
+        <p>Completed</p>
+        <h2>{{ completedCount }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon progress-icon">◷</div>
+      <div>
+        <p>In Progress</p>
+        <h2>{{ inProgressCount }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="message error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="message success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- Encounter List -->
+  <div class="content-card">
+    <div class="list-header">
+      <div>
+        <h2>Patient Encounters</h2>
+        <p>View consultation and treatment records.</p>
+      </div>
+
+      <div class="list-controls">
+        <div class="search-box">
+          <span>⌕</span>
+          <input
+            type="text"
+            placeholder="Search encounters..."
+            [(ngModel)]="searchText"
+            (ngModelChange)="onSearchChange()"
+          />
+        </div>
+
+        <select [(ngModel)]="pageSize" (ngModelChange)="changePageSize()" [disabled]="isLoading">
+          <option [ngValue]="10">10 per page</option>
+          <option [ngValue]="20">20 per page</option>
+          <option [ngValue]="50">50 per page</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-container" *ngIf="isLoading">
+      <div class="loader"></div>
+      <p>Loading encounters...</p>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container" *ngIf="!isLoading">
+      <table *ngIf="filteredEncounters.length > 0">
+        <thead>
+          <tr>
+            <th>Encounter ID</th>
+            <th>Patient</th>
+            <th>Provider</th>
+            <th>Diagnosis</th>
+            <th>Encounter Date</th>
+            <th>Follow-up</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let encounter of filteredEncounters">
+            <td>
+              <span class="id-text"> #{{ encounter.encounterId }} </span>
+            </td>
+
+            <td>
+              <div class="person-cell">
+                <div class="person-avatar">
+                  {{ encounter.patientName.charAt(0) }}
+                </div>
+
+                <div>
+                  <strong>{{ encounter.patientName }}</strong>
+                  <small>Patient ID: {{ encounter.patientId }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <div class="provider-cell">
+                <strong>{{ encounter.providerName }}</strong>
+                <small>Provider ID: {{ encounter.providerId }}</small>
+              </div>
+            </td>
+
+            <td>
+              <span class="diagnosis-text">
+                {{ encounter.diagnosis }}
+              </span>
+            </td>
+
+            <td>
+              {{ formatDateTime(encounter.createdAt) }}
+            </td>
+
+            <td>
+              {{ formatDate(encounter.followUpDate) }}
+            </td>
+
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(encounter.status)">
+                {{ encounter.status }}
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button class="view-btn" (click)="openDetails(encounter)">View Details</button>
+
+                <button
+                  *ngIf="isProvider"
+                  class="edit-btn"
+                  [routerLink]="['/encounters/edit', encounter.encounterId]"
+                >
+                  Edit
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="filteredEncounters.length === 0">
+        <div class="empty-icon">📋</div>
+
+        <h3>
+          {{ searchText ? 'No Matching Encounters' : 'No Encounters Found' }}
+        </h3>
+
+        <p>
+          {{
+            searchText
+              ? 'Try searching with a different keyword.'
+              : 'There are no encounter records available.'
+          }}
+        </p>
+
+        <button
+          *ngIf="searchText"
+          class="clear-search-btn"
+          (click)="searchText = ''; applySearch()"
+        >
+          Clear Search
+        </button>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="!isLoading && totalCount > 0">
+      <div class="pagination-info">
+        Showing
+        {{ (currentPage - 1) * pageSize + 1 }}
+        to
+        {{ (currentPage - 1) * pageSize + encounters.length }}
+        of {{ totalCount }} encounters
+      </div>
+
+      <div class="pagination-actions">
+        <button (click)="goToPreviousPage()" [disabled]="!hasPreviousPage || isLoading">
+          Previous
+        </button>
+
+        <span> Page {{ currentPage }} of {{ totalPages }} </span>
+
+        <button (click)="goToNextPage()" [disabled]="!hasNextPage || isLoading">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Encounter Details Modal -->
+<div class="modal-overlay" *ngIf="showDetailsModal && selectedEncounter" (click)="closeDetails()">
+  <div class="details-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>Encounter Details</h2>
+        <p>Encounter #{{ selectedEncounter.encounterId }}</p>
+      </div>
+
+      <button class="close-btn" (click)="closeDetails()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="details-grid">
+        <div class="detail-item">
+          <label>Patient Name</label>
+          <strong>{{ selectedEncounter.patientName }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Provider Name</label>
+          <strong>{{ selectedEncounter.providerName }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Appointment ID</label>
+          <strong>#{{ selectedEncounter.appointmentId }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Encounter Date</label>
+          <strong>{{ formatDateTime(selectedEncounter.createdAt) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Follow-up Date</label>
+          <strong>{{ formatDate(selectedEncounter.followUpDate) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Status</label>
+          <span class="status-badge" [ngClass]="getStatusClass(selectedEncounter.status)">
+            {{ selectedEncounter.status }}
+          </span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <label>Symptoms</label>
+        <p>{{ selectedEncounter.symptoms }}</p>
+      </div>
+
+      <div class="detail-section">
+        <label>Diagnosis</label>
+        <p>{{ selectedEncounter.diagnosis }}</p>
+      </div>
+
+      <div class="detail-section">
+        <label>Clinical Notes</label>
+        <p>{{ selectedEncounter.clinicalNotes }}</p>
+      </div>
+
+      <div class="detail-section">
+        <label>Treatment Plan</label>
+        <p>{{ selectedEncounter.treatmentPlan }}</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="close-modal-btn" (click)="closeDetails()">Close</button>
+    </div>
+  </div>
+</div>

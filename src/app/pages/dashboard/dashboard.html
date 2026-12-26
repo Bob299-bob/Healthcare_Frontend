@@ -1,0 +1,254 @@
+<div class="dashboard-page">
+  <div class="dashboard-header">
+    <div>
+      <span class="eyebrow">HEALTHCARE MANAGEMENT</span>
+      <h1>{{ welcomeTitle }}</h1>
+      <p>{{ welcomeMessage }}</p>
+    </div>
+
+    <button type="button" class="refresh-btn" (click)="loadDashboard()" [disabled]="isLoading">
+      <span class="refresh-icon">↻</span>
+      {{ isLoading ? 'Loading...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <div class="loading-panel" *ngIf="isLoading">
+    <div class="loader"></div>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <div class="error-panel" *ngIf="!isLoading && errorMessage">
+    <p>{{ errorMessage }}</p>
+    <button type="button" (click)="loadDashboard()">Try Again</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !errorMessage">
+    <!-- Overview -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">AT A GLANCE</span>
+          <h2>Overview</h2>
+          <p>
+            {{
+              selectedOverviewStatus === 'all'
+                ? 'Click a status card to filter the overview.'
+                : 'Showing ' + selectedOverviewStatus + ' appointments.'
+            }}
+          </p>
+        </div>
+
+        <button
+          *ngIf="selectedOverviewStatus !== 'all'"
+          type="button"
+          class="reset-chart-btn"
+          (click)="selectOverviewStatus('all')"
+        >
+          ↺ Show All
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <button
+          type="button"
+          class="stat-card"
+          *ngFor="let card of visibleCards; let i = index"
+          [style.animation-delay]="i * 60 + 'ms'"
+          [class.active-filter]="selectedOverviewStatus === card.status"
+          (click)="onCardClick(card)"
+          [attr.aria-label]="
+            card.status ? 'Filter overview by ' + card.title : 'Open ' + card.title + ' page'
+          "
+        >
+          <div class="stat-icon">{{ card.icon }}</div>
+
+          <div class="stat-info">
+            <p>{{ card.title }}</p>
+            <h3>{{ card.value | number }}</h3>
+          </div>
+
+          <span class="stat-arrow">
+            {{ card.status ? '✓' : '→' }}
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Appointment Analytics -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">PERFORMANCE</span>
+          <h2>Appointment Analytics</h2>
+          <p>Appointment status overview and distribution.</p>
+        </div>
+      </div>
+
+      <div class="analytics-card">
+        <div class="chart-area">
+          <div class="donut-chart" [style.background]="chartBackground">
+            <div class="donut-center">
+              <strong>{{ chartCenterValue | number }}</strong>
+              <span>{{ chartCenterLabel }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-details">
+          <h3>Appointment Status</h3>
+          <p class="chart-description">Select a status to highlight its count.</p>
+
+          <button
+            type="button"
+            class="chart-status-row"
+            *ngFor="let segment of chartSegments"
+            [class.selected]="selectedChartStatus === segment.key"
+            (click)="selectChartStatus(segment.key)"
+          >
+            <span
+              class="status-dot"
+              [style.background]="segment.color"
+              [style.box-shadow]="'0 0 0 4px ' + segment.color + '20'"
+            ></span>
+
+            <span class="status-name">{{ segment.label }}</span>
+            <strong>{{ segment.count | number }}</strong>
+
+            <span class="status-percentage"> {{ segment.percentage | number: '1.0-0' }}% </span>
+          </button>
+
+          <button
+            type="button"
+            class="reset-chart-btn"
+            *ngIf="selectedChartStatus !== 'all'"
+            (click)="selectChartStatus('all')"
+          >
+            Show all appointments
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Patient Upcoming Appointment -->
+    <section class="dashboard-section" *ngIf="role.toLowerCase() === 'patient'">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">NEXT VISIT</span>
+          <h2>Upcoming Appointment</h2>
+        </div>
+
+        <a routerLink="/appointments" class="text-link">View all →</a>
+      </div>
+
+      <div class="content-card" *ngIf="upcomingAppointment; else noUpcoming">
+        <div class="appointment-card-header">
+          <div>
+            <span class="card-label">NEXT APPOINTMENT</span>
+            <h3>{{ upcomingAppointment.providerName || 'Provider' }}</h3>
+          </div>
+
+          <span class="status-badge scheduled">
+            {{ upcomingAppointment.status }}
+          </span>
+        </div>
+
+        <div class="appointment-details">
+          <div>
+            <span>Date & Time</span>
+            <strong>
+              {{ formatDate(upcomingAppointment.appointmentDateTime) }}
+            </strong>
+          </div>
+
+          <div>
+            <span>Appointment Type</span>
+            <strong>{{ upcomingAppointment.appointmentType || 'Regular' }}</strong>
+          </div>
+
+          <div>
+            <span>Reason</span>
+            <strong>{{ upcomingAppointment.reasonForVisit || 'Not specified' }}</strong>
+          </div>
+        </div>
+
+        <a routerLink="/appointments" class="primary-link"> View appointments → </a>
+      </div>
+
+      <ng-template #noUpcoming>
+        <div class="empty-state">
+          <div class="empty-icon">AP</div>
+          <h3>No upcoming appointments</h3>
+          <p>You currently have no scheduled upcoming appointments.</p>
+          <a routerLink="/appointments" class="primary-link"> Book / View Appointment </a>
+        </div>
+      </ng-template>
+    </section>
+
+    <!-- Recent Encounters -->
+    <section class="dashboard-section" *ngIf="recentEncounters.length > 0">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">RECENT ACTIVITY</span>
+          <h2>Recent Encounters</h2>
+        </div>
+
+        <a routerLink="/encounters" class="text-link">View all →</a>
+      </div>
+
+      <div class="table-card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Encounter ID</th>
+                <th>Patient</th>
+                <th>Provider</th>
+                <th>Diagnosis</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let encounter of recentEncounters">
+                <td>#{{ encounter.encounterId }}</td>
+                <td>{{ encounter.patientName || 'N/A' }}</td>
+                <td>{{ encounter.providerName || 'N/A' }}</td>
+                <td>{{ encounter.diagnosis || 'Not recorded' }}</td>
+                <td>{{ formatDate(encounter.createdAt) }}</td>
+                <td>
+                  <span class="status-badge">
+                    {{ encounter.status || 'N/A' }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">SHORTCUTS</span>
+          <h2>Quick Actions</h2>
+          <p>Quick access to frequently used modules.</p>
+        </div>
+      </div>
+
+      <div class="quick-actions-grid">
+        <a
+          class="quick-action-card"
+          *ngFor="let action of quickActions"
+          [routerLink]="action.route"
+        >
+          <span class="quick-action-icon">{{ action.icon }}</span>
+          <span>{{ action.label }}</span>
+          <span class="quick-action-arrow">→</span>
+        </a>
+      </div>
+    </section>
+  </ng-container>
+</div>

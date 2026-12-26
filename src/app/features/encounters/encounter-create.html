@@ -1,0 +1,184 @@
+<div class="create-page">
+  <div class="page-heading">
+    <div>
+      <h1>Create Encounter</h1>
+      <p>Record patient consultation details and treatment information.</p>
+    </div>
+
+    <button type="button" class="back-btn" (click)="goBack()">← Back to Encounters</button>
+  </div>
+
+  <div *ngIf="errorMessage" class="message error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="message success-message">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading appointments...</p>
+  </div>
+
+  <div *ngIf="!isLoading" class="form-card">
+    <div class="section-heading">
+      <h2>Appointment Information</h2>
+      <p>Select a completed appointment to create its encounter.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="appointment">Select Appointment <span>*</span></label>
+
+      <select id="appointment" name="appointment" [(ngModel)]="selectedAppointmentId" required>
+        <option value="">Select an appointment</option>
+
+        <option
+          *ngFor="let appointment of availableAppointments"
+          [value]="appointment.appointmentId"
+        >
+          #{{ appointment.appointmentId }} - {{ appointment.patientName }} -
+          {{ formatDate(appointment.appointmentDateTime) }}
+        </option>
+      </select>
+
+      <small *ngIf="availableAppointments.length === 0" class="helper-text">
+        No eligible completed appointments are available for creating an encounter.
+      </small>
+    </div>
+
+    <div *ngIf="selectedAppointment as appointment" class="appointment-info">
+      <h3>Selected Appointment</h3>
+
+      <div class="info-grid">
+        <div>
+          <label>Appointment ID</label>
+          <strong>#{{ appointment.appointmentId }}</strong>
+        </div>
+
+        <div>
+          <label>Patient Name</label>
+          <strong>{{ appointment.patientName }}</strong>
+        </div>
+
+        <div>
+          <label>Provider</label>
+          <strong>{{ appointment.providerName }}</strong>
+        </div>
+
+        <div>
+          <label>Appointment Type</label>
+          <strong>{{ appointment.appointmentType }}</strong>
+        </div>
+
+        <div>
+          <label>Date & Time</label>
+          <strong>{{ formatDate(appointment.appointmentDateTime) }}</strong>
+        </div>
+
+        <div>
+          <label>Status</label>
+          <strong class="status-completed">{{ appointment.status }}</strong>
+        </div>
+
+        <div class="full-width">
+          <label>Reason for Visit</label>
+          <strong>{{ appointment.reasonForVisit || 'Not provided' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-heading">
+      <h2>Clinical Information</h2>
+      <p>Enter the patient's consultation and treatment details.</p>
+    </div>
+
+    <form (ngSubmit)="submitEncounter()" #encounterForm="ngForm">
+      <div class="form-group">
+        <label for="symptoms">Symptoms <span>*</span></label>
+        <textarea
+          id="symptoms"
+          name="symptoms"
+          [(ngModel)]="symptoms"
+          minlength="2"
+          maxlength="2000"
+          rows="3"
+          placeholder="Describe the patient's symptoms..."
+          required
+        >
+        </textarea>
+        <small>{{ symptoms.length }}/2000 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="diagnosis">Diagnosis <span>*</span></label>
+        <textarea
+          id="diagnosis"
+          name="diagnosis"
+          [(ngModel)]="diagnosis"
+          minlength="2"
+          maxlength="2000"
+          rows="3"
+          placeholder="Enter the diagnosis..."
+          required
+        >
+        </textarea>
+        <small>{{ diagnosis.length }}/2000 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="clinicalNotes">Clinical Notes <span>*</span></label>
+        <textarea
+          id="clinicalNotes"
+          name="clinicalNotes"
+          [(ngModel)]="clinicalNotes"
+          minlength="2"
+          maxlength="5000"
+          rows="5"
+          placeholder="Write consultation observations and clinical notes..."
+          required
+        >
+        </textarea>
+        <small>{{ clinicalNotes.length }}/5000 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="treatmentPlan">Treatment Plan <span>*</span></label>
+        <textarea
+          id="treatmentPlan"
+          name="treatmentPlan"
+          [(ngModel)]="treatmentPlan"
+          minlength="2"
+          maxlength="2000"
+          rows="3"
+          placeholder="Describe the recommended treatment plan..."
+          required
+        >
+        </textarea>
+        <small>{{ treatmentPlan.length }}/2000 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="followUpDate">Follow-up Date</label>
+        <input type="date" id="followUpDate" name="followUpDate" [(ngModel)]="followUpDate" />
+        <small class="helper-text">Optional field.</small>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="resetForm()" [disabled]="isSubmitting">
+          Reset
+        </button>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isSubmitting || isLoading || availableAppointments.length === 0"
+        >
+          {{ isSubmitting ? 'Creating...' : 'Create Encounter' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

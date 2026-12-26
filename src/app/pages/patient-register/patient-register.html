@@ -1,0 +1,179 @@
+<div class="register-page">
+  <div class="page-heading">
+    <div>
+      <h1>Register Patient</h1>
+      <p>Add a new patient to the healthcare system.</p>
+    </div>
+
+    <a routerLink="/patients" class="back-button"> ← Back to Patients </a>
+  </div>
+
+  <div class="register-card">
+    <div class="form-heading">
+      <h2>Patient Information</h2>
+      <p>Enter the patient's personal and account details.</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="message error">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="successMessage" class="message success">
+      {{ successMessage }}
+    </div>
+
+    <form #patientForm="ngForm" (ngSubmit)="registerPatient()">
+      <div class="form-section">
+        <h3>Personal Details</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fullName">Full Name *</label>
+            <input
+              id="fullName"
+              type="text"
+              name="fullName"
+              [(ngModel)]="patient.fullName"
+              placeholder="Enter full name"
+              required
+              minlength="2"
+              maxlength="150"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="firstName">First Name *</label>
+            <input
+              id="firstName"
+              type="text"
+              name="firstName"
+              [(ngModel)]="patient.firstName"
+              placeholder="Enter first name"
+              required
+              minlength="2"
+              maxlength="75"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name *</label>
+            <input
+              id="lastName"
+              type="text"
+              name="lastName"
+              [(ngModel)]="patient.lastName"
+              placeholder="Enter last name"
+              required
+              minlength="2"
+              maxlength="75"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="dateOfBirth">Date of Birth *</label>
+            <input
+              id="dateOfBirth"
+              type="date"
+              name="dateOfBirth"
+              [(ngModel)]="patient.dateOfBirth"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender *</label>
+            <select id="gender" name="gender" [(ngModel)]="patient.gender" required>
+              <option value="" disabled>Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="bloodGroup">Blood Group</label>
+            <select id="bloodGroup" name="bloodGroup" [(ngModel)]="patient.bloodGroup">
+              <option value="">Select blood group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input
+              id="phone"
+              type="tel"
+              name="phone"
+              [(ngModel)]="patient.phone"
+              placeholder="Enter phone number"
+              required
+              maxlength="20"
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="address">Address</label>
+            <textarea
+              id="address"
+              name="address"
+              [(ngModel)]="patient.address"
+              placeholder="Enter complete address"
+              maxlength="500"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Account Details</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="patient.email"
+              placeholder="Enter email address"
+              required
+              email
+              maxlength="150"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password *</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              [(ngModel)]="patient.password"
+              placeholder="Create password"
+              required
+              minlength="8"
+              maxlength="72"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/patients" class="cancel-button"> Cancel </a>
+
+        <button type="submit" class="submit-button" [disabled]="isLoading || patientForm.invalid">
+          <span *ngIf="!isLoading">Register Patient</span>
+          <span *ngIf="isLoading">Registering...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

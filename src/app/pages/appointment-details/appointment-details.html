@@ -1,0 +1,254 @@
+<div class="details-page">
+  <div class="page-heading">
+    <div>
+      <h1>Appointment Details</h1>
+      <p>View and manage appointment information.</p>
+    </div>
+
+    <button class="back-btn" (click)="goBack()">← Back to Appointments</button>
+  </div>
+
+  <div *ngIf="isLoading" class="message loading">Loading appointment details...</div>
+
+  <div *ngIf="errorMessage" class="message error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="message success">
+    {{ successMessage }}
+  </div>
+
+  <ng-container *ngIf="appointment && !isLoading">
+    <div class="details-card">
+      <div class="card-heading">
+        <div>
+          <h2>Appointment #{{ appointment.appointmentId }}</h2>
+          <p>Appointment information and current status</p>
+        </div>
+
+        <span class="status" [ngClass]="appointment.status.toLowerCase()">
+          {{ appointment.status }}
+        </span>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <label>Patient Name</label>
+          <strong>{{ appointment.patientName }}</strong>
+          <small>Patient ID: {{ appointment.patientId }}</small>
+        </div>
+
+        <div class="detail-item">
+          <label>Provider Name</label>
+          <strong>{{ appointment.providerName }}</strong>
+          <small>Provider ID: {{ appointment.providerId }}</small>
+        </div>
+
+        <div class="detail-item">
+          <label>Appointment Date</label>
+          <strong>{{ formatIstDate(appointment.appointmentDateTime) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Appointment Time (IST)</label>
+          <strong>{{ formatAppointmentTime() }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Appointment Type</label>
+          <strong>{{ appointment.appointmentType }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Booking Date (IST)</label>
+          <strong>
+            {{ formatIstDate(appointment.createdAt) }},
+            {{ formatIstTime(appointment.createdAt) }}
+          </strong>
+        </div>
+
+        <div class="detail-item full-width">
+          <label>Reason for Visit</label>
+          <p>{{ appointment.reasonForVisit }}</p>
+        </div>
+      </div>
+
+      <div class="actions" *ngIf="canModifyAppointment">
+        <button class="reschedule-btn" (click)="openRescheduleForm()">
+          Reschedule Appointment
+        </button>
+
+        <button class="cancel-btn" (click)="openCancelForm()">Cancel Appointment</button>
+      </div>
+
+      <div class="read-only-note" *ngIf="!canModifyAppointment">
+        This appointment cannot be modified because its status is
+        {{ appointment.status }}.
+      </div>
+    </div>
+
+    <!-- Cancellation Popup -->
+    <div class="modal-overlay" *ngIf="showCancelForm" (click)="closeForms()">
+      <div class="modal-card cancel-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <div class="warning-icon">!</div>
+            <h2>Cancel Appointment?</h2>
+            <p>Are you sure you want to cancel this appointment?</p>
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            (click)="closeForms()"
+            [disabled]="isSubmitting"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="confirmation-info">
+          <strong>Appointment #{{ appointment.appointmentId }}</strong>
+          <span>{{ appointment.patientName }}</span>
+          <span>{{ appointment.providerName }}</span>
+          <span>
+            {{ formatIstDate(appointment.appointmentDateTime) }}
+            |
+            {{ formatAppointmentTime() }}
+          </span>
+        </div>
+
+        <label for="cancellationReason">Cancellation Reason</label>
+
+        <textarea
+          id="cancellationReason"
+          [(ngModel)]="cancellationReason"
+          maxlength="500"
+          rows="4"
+          placeholder="Enter cancellation reason (minimum 5 characters)"
+          [disabled]="isSubmitting"
+        ></textarea>
+
+        <div class="form-actions">
+          <button type="button" class="back-btn" (click)="closeForms()" [disabled]="isSubmitting">
+            Keep Appointment
+          </button>
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelAppointment()"
+            [disabled]="isSubmitting"
+          >
+            {{ isSubmitting ? 'Cancelling...' : 'Confirm Cancellation' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reschedule Popup -->
+    <div class="modal-overlay" *ngIf="showRescheduleForm" (click)="closeForms()">
+      <div class="modal-card reschedule-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h2>Reschedule Appointment</h2>
+            <p>
+              Select a new date and available time for
+              <strong>{{ appointment.providerName }}</strong
+              >.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            (click)="closeForms()"
+            [disabled]="isSubmitting"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="current-appointment">
+          <span>Current Appointment (IST)</span>
+          <strong>{{ formatIstDate(appointment.appointmentDateTime) }}</strong>
+          <strong>{{ formatAppointmentTime() }}</strong>
+        </div>
+
+        <label for="selectedDate">Select New Appointment Date</label>
+
+        <input
+          id="selectedDate"
+          type="date"
+          [(ngModel)]="selectedDate"
+          [min]="minimumDate"
+          (ngModelChange)="onDateChange()"
+          [disabled]="isSubmitting"
+        />
+
+        <div *ngIf="isLoadingSlots" class="message loading">Loading available time slots...</div>
+
+        <div *ngIf="slotErrorMessage && !isLoadingSlots" class="message error">
+          {{ slotErrorMessage }}
+        </div>
+
+        <div class="available-slots" *ngIf="availableSlots.length > 0 && !isLoadingSlots">
+          <label>Available Time Slots (IST)</label>
+
+          <div class="slots-grid">
+            <button
+              type="button"
+              *ngFor="let slot of availableSlots"
+              class="slot-btn"
+              [class.selected]="selectedSlot === slot"
+              [disabled]="isSubmitting"
+              (click)="selectSlot(slot)"
+            >
+              {{ formatSlot(slot) }}
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="no-slots"
+          *ngIf="
+            !isLoadingSlots && !slotErrorMessage && availableSlots.length === 0 && selectedDate
+          "
+        >
+          No available slots for this date. Please select another date.
+        </div>
+
+        <div class="selected-slot-info" *ngIf="selectedSlot">
+          <strong>Selected Appointment Time (IST)</strong>
+          <p>{{ selectedDate }} | {{ formatSlot(selectedSlot) }}</p>
+        </div>
+
+        <label for="rescheduleReason">Reason (Optional)</label>
+
+        <textarea
+          id="rescheduleReason"
+          [(ngModel)]="rescheduleReason"
+          maxlength="500"
+          rows="3"
+          placeholder="Enter reason for rescheduling"
+          [disabled]="isSubmitting"
+        ></textarea>
+
+        <div class="form-actions">
+          <button type="button" class="back-btn" (click)="closeForms()" [disabled]="isSubmitting">
+            Close
+          </button>
+
+          <button
+            type="button"
+            class="reschedule-btn"
+            (click)="rescheduleAppointment()"
+            [disabled]="isSubmitting || !selectedSlot || isLoadingSlots"
+          >
+            {{ isSubmitting ? 'Updating...' : 'Confirm Reschedule' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

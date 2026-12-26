@@ -1,0 +1,148 @@
+<div class="user-details-page">
+  <div class="page-heading">
+    <div>
+      <h1>User Details</h1>
+      <p>View and manage user account information.</p>
+    </div>
+
+    <a routerLink="/admin/users" class="back-btn"> ← Back to Users </a>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="message success">
+    {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="message error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="message loading">Loading user details...</div>
+
+  <!-- User Details -->
+  <div *ngIf="user && !isLoading" class="details-card">
+    <div class="profile-header">
+      <div class="avatar">
+        {{ user.fullName.charAt(0).toUpperCase() }}
+      </div>
+
+      <div class="profile-info">
+        <h2>{{ user.fullName }}</h2>
+        <p>User ID: {{ user.userId }}</p>
+
+        <span class="status" [class.inactive]="!user.isActive">
+          {{ user.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+
+      <button *ngIf="!isEditMode" type="button" class="edit-btn" (click)="startEdit()">
+        Edit User
+      </button>
+    </div>
+
+    <div class="details-divider"></div>
+
+    <!-- Edit Form -->
+    <div *ngIf="isEditMode" class="edit-section">
+      <h3>Edit User Information</h3>
+
+      <form (ngSubmit)="updateUser()" #userForm="ngForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fullName">Full Name *</label>
+            <input
+              id="fullName"
+              type="text"
+              name="fullName"
+              [(ngModel)]="editForm.fullName"
+              required
+              maxlength="150"
+              placeholder="Enter full name"
+              [disabled]="isSaving"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="editForm.email"
+              required
+              maxlength="254"
+              email
+              placeholder="Enter email address"
+              [disabled]="isSaving"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input
+              id="phone"
+              type="tel"
+              name="phone"
+              [(ngModel)]="editForm.phone"
+              placeholder="Enter phone number"
+              [disabled]="isSaving"
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="cancelEdit()" [disabled]="isSaving">
+            Cancel
+          </button>
+
+          <button type="submit" class="save-btn" [disabled]="isSaving || userForm.invalid">
+            {{ isSaving ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- View Details -->
+    <div *ngIf="!isEditMode">
+      <h3>Account Information</h3>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <label>Full Name</label>
+          <p>{{ user.fullName }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Email Address</label>
+          <p>{{ user.email }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Phone Number</label>
+          <p>{{ user.phone || 'Not available' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Role</label>
+          <p>{{ user.roleName }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Account Status</label>
+          <p>
+            <span class="status" [class.inactive]="!user.isActive">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </p>
+        </div>
+
+        <div class="detail-item">
+          <label>Account Created</label>
+          <p>{{ user.createdAt | date: 'dd MMM yyyy, hh:mm a' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<div class="details-page">
+  <div class="page-heading">
+    <div>
+      <h1>Patient Details</h1>
+      <p>View complete patient information.</p>
+    </div>
+
+    <a routerLink="/patients" class="back-button"> ← Back to Patients </a>
+  </div>
+
+  <div *ngIf="isLoading" class="message loading">Loading patient details...</div>
+
+  <div *ngIf="errorMessage" class="message error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="patient && !isLoading" class="details-card">
+    <div class="patient-header">
+      <div class="patient-avatar">
+        {{ patient.firstName.charAt(0) }}
+      </div>
+
+      <div>
+        <h2>{{ fullName }}</h2>
+        <p>Patient ID: {{ patient.patientId }}</p>
+      </div>
+
+      <span class="status" [class.inactive]="!patient.isActive">
+        {{ patient.isActive ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+
+    <div class="details-section">
+      <h3>Personal Information</h3>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <label>First Name</label>
+          <p>{{ patient.firstName }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Last Name</label>
+          <p>{{ patient.lastName }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Date of Birth</label>
+          <p>{{ patient.dateOfBirth | date: 'dd MMM yyyy' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Gender</label>
+          <p>{{ patient.gender || 'Not available' }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Blood Group</label>
+          <p>{{ patient.bloodGroup || 'Not available' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="details-section">
+      <h3>Contact Information</h3>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <label>Email Address</label>
+          <p>{{ patient.email }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Phone Number</label>
+          <p>{{ patient.phone || 'Not available' }}</p>
+        </div>
+
+        <div class="detail-item full-width">
+          <label>Address</label>
+          <p>{{ patient.address || 'Not available' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

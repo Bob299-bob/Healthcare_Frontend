@@ -1,0 +1,362 @@
+<div class="timeoff-page">
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <h1>Provider Time-Off Requests</h1>
+      <p>
+        {{
+          isAdmin
+            ? 'Review and manage provider leave requests.'
+            : isProvider
+              ? 'View and manage your time-off requests.'
+              : 'View provider leave requests.'
+        }}
+      </p>
+    </div>
+
+    <div class="heading-actions">
+      <!-- Provider Request Button -->
+      <button
+        *ngIf="isProvider"
+        type="button"
+        class="search-btn"
+        (click)="openRequestForm()"
+        [disabled]="isUpdating"
+      >
+        + Request Time-Off
+      </button>
+
+      <button
+        class="refresh-btn"
+        type="button"
+        (click)="loadRequests()"
+        [disabled]="isLoading || isUpdating"
+      >
+        {{ isLoading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Provider Search: Admin and ClinicalStaff only -->
+  <div class="filter-section" *ngIf="canViewAnyProviderTimeOff">
+    <div class="filter-input">
+      <label for="providerId">Provider ID</label>
+
+      <input
+        id="providerId"
+        type="number"
+        min="1"
+        [(ngModel)]="providerId"
+        placeholder="Enter provider ID"
+      />
+    </div>
+
+    <button
+      class="search-btn"
+      type="button"
+      (click)="loadRequests()"
+      [disabled]="isLoading || isUpdating"
+    >
+      {{ isLoading ? 'Loading...' : 'Search Requests' }}
+    </button>
+  </div>
+
+  <!-- Provider Information -->
+  <div class="filter-section" *ngIf="isProvider">
+    <p>Showing your own time-off requests.</p>
+  </div>
+
+  <!-- Provider Time-Off Request Form -->
+  <div class="request-form-container" *ngIf="showRequestForm && isProvider">
+    <div class="request-form-header">
+      <div>
+        <h2>Request Time-Off</h2>
+        <p>Submit your leave request for Admin approval.</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="submitTimeOffRequest()" #timeOffForm="ngForm">
+      <div class="request-form-grid">
+        <div class="form-group">
+          <label for="startDateTime">Start Date & Time *</label>
+
+          <input
+            id="startDateTime"
+            type="datetime-local"
+            name="startDateTime"
+            [(ngModel)]="newRequest.startDateTime"
+            required
+            [disabled]="isUpdating"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="endDateTime">End Date & Time *</label>
+
+          <input
+            id="endDateTime"
+            type="datetime-local"
+            name="endDateTime"
+            [(ngModel)]="newRequest.endDateTime"
+            required
+            [min]="newRequest.startDateTime"
+            [disabled]="isUpdating"
+          />
+        </div>
+
+        <div class="form-group full-width">
+          <label for="reason">Reason</label>
+
+          <textarea
+            id="reason"
+            name="reason"
+            [(ngModel)]="newRequest.reason"
+            maxlength="500"
+            rows="4"
+            placeholder="Enter reason for time-off (optional)"
+            [disabled]="isUpdating"
+          ></textarea>
+
+          <small> {{ (newRequest.reason || '').length }}/500 characters </small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-modal-btn"
+          (click)="closeRequestForm()"
+          [disabled]="isUpdating"
+        >
+          Cancel
+        </button>
+
+        <button type="submit" class="search-btn" [disabled]="isUpdating || timeOffForm.invalid">
+          {{ isUpdating ? 'Submitting...' : 'Submit Request' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span>Total Requests</span>
+      <h2>{{ totalRequests }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Pending Requests</span>
+      <h2>{{ pendingCount }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Approved Requests</span>
+      <h2>{{ approvedCount }}</h2>
+    </div>
+  </div>
+
+  <!-- Success Message -->
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">Loading time-off requests...</div>
+
+  <!-- Requests Table -->
+  <div class="table-container" *ngIf="!isLoading">
+    <table *ngIf="requests.length > 0; else emptyState">
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Provider ID</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th *ngIf="isAdmin">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let request of requests">
+          <td>#{{ request.providerTimeOffId }}</td>
+
+          <td>{{ request.providerId }}</td>
+
+          <td>
+            {{ request.startDateTime | date: 'dd MMM yyyy, hh:mm a' : '+0530' }}
+          </td>
+
+          <td>
+            {{ request.endDateTime | date: 'dd MMM yyyy, hh:mm a' : '+0530' }}
+          </td>
+
+          <td>
+            {{ request.reason || 'Not provided' }}
+          </td>
+
+          <td>
+            <span
+              class="status"
+              [class.approved]="request.isApproved"
+              [class.pending]="!request.isApproved"
+            >
+              {{ request.isApproved ? 'Approved' : 'Pending' }}
+            </span>
+          </td>
+
+          <!-- Admin Actions Only -->
+          <td *ngIf="isAdmin">
+            <ng-container *ngIf="!request.isApproved; else approvedTemplate">
+              <button
+                type="button"
+                class="review-btn"
+                cdkOverlayOrigin
+                #reviewOrigin="cdkOverlayOrigin"
+                (click)="toggleReviewMenu(request)"
+                [disabled]="isUpdating || showReviewConfirm"
+              >
+                Review
+              </button>
+
+              <!-- Floating Dropdown -->
+              <ng-template
+                cdkConnectedOverlay
+                [cdkConnectedOverlayOrigin]="reviewOrigin"
+                [cdkConnectedOverlayOpen]="!!request.showReviewOptions"
+                [cdkConnectedOverlayHasBackdrop]="true"
+                [cdkConnectedOverlayBackdropClass]="'cdk-overlay-transparent-backdrop'"
+                [cdkConnectedOverlayPositions]="[
+                  {
+                    originX: 'end',
+                    originY: 'bottom',
+                    overlayX: 'end',
+                    overlayY: 'top',
+                    offsetY: 6,
+                  },
+                  {
+                    originX: 'end',
+                    originY: 'top',
+                    overlayX: 'end',
+                    overlayY: 'bottom',
+                    offsetY: -6,
+                  },
+                ]"
+                [cdkConnectedOverlayPush]="true"
+                [cdkConnectedOverlayViewportMargin]="8"
+                (backdropClick)="closeReviewMenu(request)"
+              >
+                <div class="review-options">
+                  <button
+                    type="button"
+                    class="accept-option"
+                    [disabled]="isUpdating"
+                    (click)="reviewRequest(request, true)"
+                  >
+                    Accept
+                  </button>
+
+                  <button
+                    type="button"
+                    class="reject-option"
+                    [disabled]="isUpdating"
+                    (click)="reviewRequest(request, false)"
+                  >
+                    Reject
+                  </button>
+                </div>
+              </ng-template>
+            </ng-container>
+
+            <ng-template #approvedTemplate>
+              <span class="completed-text">Approved</span>
+            </ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <h3>No Time-Off Requests Found</h3>
+        <p>No requests are available for this provider.</p>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<!-- Custom Review Confirmation Popup -->
+<div class="modal-overlay" *ngIf="showReviewConfirm && isAdmin" (click)="closeReviewConfirm()">
+  <div class="confirmation-modal" (click)="$event.stopPropagation()">
+    <div class="confirmation-icon" [class.reject-icon]="pendingApproval === false">
+      {{ pendingApproval ? '✓' : '!' }}
+    </div>
+
+    <h2>
+      {{ pendingApproval ? 'Approve Request?' : 'Reject Request?' }}
+    </h2>
+
+    <p>
+      Are you sure you want to
+      {{ pendingApproval ? 'approve' : 'reject' }}
+      this provider time-off request?
+    </p>
+
+    <div class="request-summary" *ngIf="selectedRequest">
+      <div>
+        <span>Request ID</span>
+        <strong>#{{ selectedRequest.providerTimeOffId }}</strong>
+      </div>
+
+      <div>
+        <span>Provider ID</span>
+        <strong>{{ selectedRequest.providerId }}</strong>
+      </div>
+
+      <div>
+        <span>Start Date</span>
+        <strong>
+          {{ selectedRequest.startDateTime | date: 'dd MMM yyyy, hh:mm a' : '+0530' }}
+        </strong>
+      </div>
+
+      <div>
+        <span>End Date</span>
+        <strong>
+          {{ selectedRequest.endDateTime | date: 'dd MMM yyyy, hh:mm a' : '+0530' }}
+        </strong>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="cancel-modal-btn"
+        (click)="closeReviewConfirm()"
+        [disabled]="isUpdating"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        [class.confirm-approve-btn]="pendingApproval === true"
+        [class.confirm-reject-btn]="pendingApproval === false"
+        (click)="confirmReview()"
+        [disabled]="isUpdating"
+      >
+        {{
+          isUpdating ? 'Processing...' : pendingApproval ? 'Confirm Approval' : 'Confirm Rejection'
+        }}
+      </button>
+    </div>
+  </div>
+</div>

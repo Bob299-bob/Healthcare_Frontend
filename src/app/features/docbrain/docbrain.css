@@ -1,0 +1,300 @@
+
+.docbrain-page {
+  padding: 24px;
+  max-width: 1200px;
+  margin: auto;
+  color: #263445;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0 0 7px;
+  font-size: 25px;
+}
+
+.page-header p,
+.section-heading p {
+  color: #718096;
+  margin: 0;
+  font-size: 14px;
+}
+
+.upload-card,
+.chat-card,
+.document-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 22px;
+}
+
+.upload-card,
+.chat-card {
+  padding: 22px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-heading h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.section-heading span {
+  color: #718096;
+  font-size: 12px;
+}
+
+.upload-area {
+  border: 1px dashed #b8c5d3;
+  border-radius: 9px;
+  padding: 35px 15px;
+  text-align: center;
+}
+
+.upload-icon {
+  width: 48px;
+  height: 48px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  background: #edf2f7;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+.upload-area h4 {
+  margin: 14px 0 6px;
+}
+
+.upload-area p {
+  color: #718096;
+  font-size: 13px;
+}
+
+.upload-area input {
+  display: block;
+  max-width: 100%;
+  margin: 18px auto;
+}
+
+.selected-file {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.remove-button {
+  border: none;
+  background: none;
+  color: #c53030;
+  cursor: pointer;
+}
+
+.primary-button {
+  border: none;
+  border-radius: 6px;
+  background: #245b91;
+  color: white;
+  padding: 11px 19px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.document-card {
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.document-label {
+  font-size: 12px;
+  color: #718096;
+}
+
+.document-card h3 {
+  margin: 6px 0 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.chunk-info {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chunk-info strong {
+  font-size: 20px;
+}
+
+.chunk-info span {
+  color: #718096;
+  font-size: 12px;
+}
+
+.chat-body {
+  min-height: 250px;
+  max-height: 500px;
+  overflow-y: auto;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 65px 10px;
+  color: #718096;
+}
+
+.empty-state h4 {
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 13px;
+}
+
+.conversation {
+  margin-bottom: 22px;
+}
+
+.question-message,
+.answer-message {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.question-message {
+  background: #e8f0f8;
+  margin-left: 35px;
+}
+
+.answer-message {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  margin-right: 35px;
+}
+
+.question-message span,
+.answer-message span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #245b91;
+}
+
+.question-message p,
+.answer-message p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.loading-message {
+  color: #718096;
+  font-size: 13px;
+  padding: 10px;
+}
+
+.chat-input {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  padding: 12px;
+  outline: none;
+}
+
+.chat-input input:focus {
+  border-color: #245b91;
+}
+
+.alert {
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.error {
+  background: #fff1f0;
+  color: #b42318;
+}
+
+.success {
+  background: #edf7ed;
+  color: #276738;
+}
+
+@media (max-width: 600px) {
+  .docbrain-page {
+    padding: 15px;
+  }
+
+  .upload-card,
+  .chat-card {
+    padding: 15px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .document-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .chunk-info {
+    text-align: left;
+  }
+
+  .chat-input {
+    flex-direction: column;
+  }
+
+  .chat-input button {
+    width: 100%;
+  }
+
+  .question-message {
+    margin-left: 12px;
+  }
+
+  .answer-message {
+    margin-right: 12px;
+  }
+}

@@ -1,0 +1,60 @@
+<div class="profile-page">
+  <div class="profile-heading">
+    <h2>My Profile</h2>
+    <p>View your clinical staff account information.</p>
+  </div>
+
+  @if (loading) {
+    <div class="message">Loading profile...</div>
+  } @else if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  } @else if (staff) {
+    <div class="profile-card">
+      <div class="profile-top">
+        <div class="avatar">{{ staff.firstName.charAt(0) }}{{ staff.lastName.charAt(0) }}</div>
+        <div>
+          <h3>{{ staff.fullName }}</h3>
+          <p>{{ staff.email }}</p>
+          <span class="status" [class.active]="staff.isActive" [class.inactive]="!staff.isActive">
+            {{ staff.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <div>
+          <label>Staff ID</label>
+          <p>{{ staff.staffId }}</p>
+        </div>
+        <div>
+          <label>User ID</label>
+          <p>{{ staff.userId }}</p>
+        </div>
+        <div>
+          <label>First Name</label>
+          <p>{{ staff.firstName }}</p>
+        </div>
+        <div>
+          <label>Last Name</label>
+          <p>{{ staff.lastName }}</p>
+        </div>
+        <div>
+          <label>Employee Code</label>
+          <p>{{ staff.employeeCode }}</p>
+        </div>
+        <div>
+          <label>Department</label>
+          <p>{{ staff.department || 'Not assigned' }}</p>
+        </div>
+        <div>
+          <label>Phone</label>
+          <p>{{ staff.phone || 'Not provided' }}</p>
+        </div>
+        <div>
+          <label>Email</label>
+          <p>{{ staff.email }}</p>
+        </div>
+      </div>
+    </div>
+  }
+</div>

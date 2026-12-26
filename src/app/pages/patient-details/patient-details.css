@@ -1,0 +1,291 @@
+
+:host {
+  display: block;
+}
+
+.details-page {
+  padding: 28px;
+  max-width: 1200px;
+  margin: auto;
+  width: 100%;
+  box-sizing: border-box;
+  animation: detailsFadeIn 0.35s ease;
+}
+
+@keyframes detailsFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Heading */
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.page-heading h1 {
+  font-size: 26px;
+  color: #172b4d;
+  margin: 0 0 7px;
+}
+
+.page-heading p {
+  color: #718096;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Back Button */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: #ffffff;
+  border: 1px solid #dce3ed;
+  color: #2457a7;
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.back-button:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+  transform: translateX(-3px);
+}
+
+/* Details Card */
+.details-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  transition: box-shadow 0.25s ease;
+}
+
+.details-card:hover {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+/* Patient Header */
+.patient-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.patient-avatar {
+  width: 55px;
+  height: 55px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e9f1ff;
+  color: #2457a7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.patient-avatar:hover {
+  background: #2457a7;
+  color: white;
+  transform: scale(1.08);
+}
+
+.patient-header h2 {
+  margin: 0 0 6px;
+  color: #172b4d;
+  font-size: 20px;
+}
+
+.patient-header p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+/* Status */
+.status {
+  margin-left: auto;
+  background: #e8f7ee;
+  color: #16834b;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status.inactive {
+  background: #fff0f0;
+  color: #c53030;
+}
+
+/* Sections */
+.details-section {
+  padding-top: 25px;
+}
+
+.details-section h3 {
+  font-size: 17px;
+  color: #243b5a;
+  margin: 0 0 20px;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* Individual Detail */
+.detail-item {
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+  min-width: 0;
+  transition: all 0.2s ease;
+}
+
+.detail-item:hover {
+  background: #f1f6ff;
+  border-color: #bfdbfe;
+  transform: translateY(-2px);
+}
+
+.detail-item label {
+  display: block;
+  color: #718096;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.detail-item p {
+  color: #26364b;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Messages */
+.message {
+  padding: 18px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.loading {
+  background: #edf4ff;
+  color: #2457a7;
+  border: 1px solid #dbeafe;
+}
+
+.error {
+  background: #fff0f0;
+  color: #c53030;
+  border: 1px solid #fecaca;
+}
+
+/* Focus */
+.back-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .details-page {
+    padding: 22px;
+  }
+
+  .details-card {
+    padding: 22px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .details-page {
+    padding: 16px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-heading h1 {
+    font-size: 22px;
+  }
+
+  .details-card {
+    padding: 18px;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .patient-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .patient-header h2 {
+    font-size: 18px;
+  }
+
+  .status {
+    margin-left: 0;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+}
+
+/* Small Phones */
+@media (max-width: 380px) {
+  .details-page {
+    padding: 12px;
+  }
+
+  .details-card {
+    padding: 14px;
+  }
+
+  .patient-avatar {
+    width: 46px;
+    height: 46px;
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

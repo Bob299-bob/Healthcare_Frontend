@@ -1,0 +1,139 @@
+<div class="providers-page">
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div class="heading-content">
+      <h1>Providers</h1>
+      <p>Manage and view healthcare providers.</p>
+    </div>
+
+    <div class="heading-actions">
+      <button class="refresh-btn" (click)="loadProviders()" [disabled]="isLoading">
+        ↻ Refresh
+      </button>
+
+      <a routerLink="/providers/register" class="register-btn"> + Register Provider </a>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span>Total Providers</span>
+      <h2>{{ providers.length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Active Providers</span>
+      <h2>{{ activeProviders }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <span>Inactive Providers</span>
+      <h2>{{ inactiveProviders }}</h2>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-card">
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search by name, email, phone, license or specialization..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()"
+      />
+    </div>
+
+    <select [(ngModel)]="selectedSpecialization" (ngModelChange)="applyFilters()">
+      <option value="">All Specializations</option>
+
+      <option *ngFor="let specialization of specializations" [value]="specialization">
+        {{ specialization }}
+      </option>
+    </select>
+
+    <select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
+      <option value="">All Statuses</option>
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+
+    <button class="clear-btn" (click)="clearFilters()">Clear Filters</button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="message loading">Loading providers...</div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage && !isLoading" class="message error">
+    <p>{{ errorMessage }}</p>
+
+    <button (click)="loadProviders()">Retry</button>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && !errorMessage && filteredProviders.length === 0" class="message empty">
+    No providers found.
+  </div>
+
+  <!-- Provider Table -->
+  <div class="table-container" *ngIf="!isLoading && !errorMessage && filteredProviders.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Provider</th>
+          <th>Specialization</th>
+          <th>License Number</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let provider of filteredProviders">
+          <td>
+            <div class="provider-info">
+              <div class="avatar">
+                {{ provider.fullName.charAt(0) }}
+              </div>
+
+              <div>
+                <strong>{{ provider.fullName }}</strong>
+                <small>ID: {{ provider.providerId }}</small>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            {{ provider.specializationName || 'Not available' }}
+          </td>
+
+          <td>{{ provider.licenseNumber }}</td>
+
+          <td>{{ provider.email }}</td>
+
+          <td>{{ provider.phone || 'Not available' }}</td>
+
+          <td>
+            <span class="status" [class.inactive]="!isProviderActive(provider)">
+              {{ isProviderActive(provider) ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+
+          <td>
+            <a class="view-btn" [routerLink]="['/providers', provider.providerId]">
+              View Details
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="table-footer" *ngIf="!isLoading && !errorMessage && filteredProviders.length > 0">
+    Showing {{ filteredProviders.length }} of {{ providers.length }} providers
+  </div>
+</div>

@@ -1,0 +1,100 @@
+<div class="details-page">
+  <div class="page-heading">
+    <div>
+      <h1>Provider Details</h1>
+      <p>View complete provider information.</p>
+    </div>
+
+    <a routerLink="/providers" class="back-btn"> ← Back to Providers </a>
+  </div>
+
+  <div *ngIf="isLoading" class="state-message">Loading provider details...</div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!isLoading && provider">
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar">
+          {{ provider.firstName.charAt(0) }}{{ provider.lastName.charAt(0) }}
+        </div>
+
+        <div class="profile-info">
+          <h2>{{ provider.fullName }}</h2>
+          <p>{{ provider.specializationName }}</p>
+          <span
+            class="status"
+            [class.active]="provider.isActive"
+            [class.inactive]="!provider.isActive"
+          >
+            {{ provider.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <h3>Personal Information</h3>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <label>Provider ID</label>
+          <p>{{ provider.providerId }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>User ID</label>
+          <p>{{ provider.userId }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>First Name</label>
+          <p>{{ provider.firstName }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Last Name</label>
+          <p>{{ provider.lastName }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Email Address</label>
+          <p>{{ provider.email }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Phone Number</label>
+          <p>{{ provider.phone || 'Not available' }}</p>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <h3>Professional Information</h3>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <label>Specialization ID</label>
+          <p>{{ provider.specializationId }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Specialization</label>
+          <p>{{ provider.specializationName }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>License Number</label>
+          <p>{{ provider.licenseNumber }}</p>
+        </div>
+
+        <div class="detail-item">
+          <label>Account Status</label>
+          <p>{{ provider.isActive ? 'Active' : 'Inactive' }}</p>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
