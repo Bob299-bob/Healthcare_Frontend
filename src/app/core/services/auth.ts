@@ -1,3 +1,4 @@
+
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
@@ -63,7 +64,12 @@ export class AuthService {
       response?.result?.AccessToken,
     ];
 
-    return candidates.find((value) => typeof value === 'string' && value.trim().length > 0) ?? null;
+    return (
+      candidates.find(
+        (value) =>
+          typeof value === 'string' && value.trim().length > 0
+      ) ?? null
+    );
   }
 
   private findRole(response: any, token: string): string | null {
@@ -101,9 +107,14 @@ export class AuthService {
         return null;
       }
 
-      const payloadPart = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payloadPart = tokenParts[1]
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
 
-      const paddedPayload = payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '=');
+      const paddedPayload = payloadPart.padEnd(
+        Math.ceil(payloadPart.length / 4) * 4,
+        '='
+      );
 
       const payload = JSON.parse(atob(paddedPayload));
 
@@ -139,7 +150,11 @@ export class AuthService {
     }
 
     if (typeof role === 'object' && role !== null) {
-      role = role.roleName ?? role.RoleName ?? role.name ?? role.Name;
+      role =
+        role.roleName ??
+        role.RoleName ??
+        role.name ??
+        role.Name;
     }
 
     if (typeof role !== 'string' || !role.trim()) {
@@ -183,6 +198,8 @@ export class AuthService {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.ROLE_KEY);
 
-    this.router.navigate(['/login']);
+    this.router.navigate(['/login'], {
+      replaceUrl: true,
+    });
   }
 }
