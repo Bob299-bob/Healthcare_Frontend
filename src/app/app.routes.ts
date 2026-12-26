@@ -1,4 +1,6 @@
+
 import { Routes } from '@angular/router';
+
 import { DocBrainComponent } from './features/docbrain/docbrain';
 import { Login } from './pages/login/login';
 import { Dashboard } from './pages/dashboard/dashboard';
@@ -22,7 +24,11 @@ import { Encounters } from './features/encounters/encounters';
 
 import { MainLayout } from './layout/main-layout/main-layout';
 
-import { authGuard, roleGuard } from './core/guards/auth-guard';
+import {
+  authGuard,
+  guestGuard,
+  roleGuard
+} from './core/guards/auth-guard';
 
 import { ProviderTimeOff } from './pages/provider-time-off/provider-time-off';
 import { ProviderAvailabilityComponent } from './pages/provider-availability/provider-availability';
@@ -30,23 +36,27 @@ import { ProviderAvailabilityComponent } from './pages/provider-availability/pro
 import { Appointments } from './pages/appointments/appointments';
 import { AppointmentBook } from './pages/appointment-book/appointment-book';
 import { AppointmentDetails } from './pages/appointment-details/appointment-details';
+
 import { UserDetailsComponent } from './features/user-management/user-details/user-details';
-// User Management
 import { UserManagement } from './features/user-management/user-management';
 
 export const routes: Routes = [
-  // Login
+
+  // Login - only for guests
   {
     path: 'login',
     component: Login,
+    canActivate: [guestGuard],
   },
 
+  // Protected application layout
   {
     path: '',
     component: MainLayout,
     canActivate: [authGuard],
 
     children: [
+
       // Dashboard - All authenticated roles
       {
         path: 'dashboard',
@@ -108,14 +118,14 @@ export const routes: Routes = [
         canActivate: [roleGuard(['Admin', 'Provider', 'ClinicalStaff', 'Patient'])],
       },
 
-      // Book Appointment - Patient and ClinicalStaff only
+      // Book Appointment
       {
         path: 'appointments/book',
         component: AppointmentBook,
         canActivate: [roleGuard(['Patient', 'ClinicalStaff'])],
       },
 
-      // Appointment Details - Admin and ClinicalStaff only
+      // Appointment Details
       {
         path: 'appointments/:appointmentId',
         component: AppointmentDetails,
@@ -153,10 +163,6 @@ export const routes: Routes = [
         component: ClinicalStaffFormComponent,
       },
       {
-        path: 'admin/clinical-staff/:staffId',
-        component: ClinicalStaffListComponent,
-      },
-      {
         path: 'clinical-staff/my-profile',
         component: ClinicalStaffProfileComponent,
       },
@@ -172,6 +178,7 @@ export const routes: Routes = [
         component: UserManagement,
         canActivate: [roleGuard(['Admin'])],
       },
+
       // DocBrain AI Assistant
       {
         path: 'docbrain',
