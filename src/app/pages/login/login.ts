@@ -1,6 +1,11 @@
+
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/services/auth';
@@ -41,20 +46,34 @@ export class Login {
       })
       .subscribe({
         next: async () => {
-          this.loading = false;
-
           const role = this.authService.getRole();
 
           if (!role) {
+            this.loading = false;
             this.errorMessage =
               'Login successful, but your account role could not be identified. Please contact support.';
             return;
           }
 
-          const navigated = await this.router.navigate(['/dashboard']);
+          try {
+            const navigated = await this.router.navigate(
+              ['/dashboard'],
+              {
+                replaceUrl: true,
+              }
+            );
 
-          if (!navigated) {
-            this.errorMessage = 'Login successful, but dashboard navigation failed.';
+            if (!navigated) {
+              this.errorMessage =
+                'Login successful, but dashboard navigation failed.';
+            }
+          } catch (error) {
+            console.error('Dashboard navigation failed:', error);
+
+            this.errorMessage =
+              'Login successful, but dashboard navigation failed.';
+          } finally {
+            this.loading = false;
           }
         },
 
