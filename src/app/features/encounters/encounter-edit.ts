@@ -31,11 +31,6 @@ interface UpdateEncounterRequest {
   status: string;
 }
 
-interface UpdateEncounterResponse {
-  message: string;
-  data: Encounter;
-}
-
 @Component({
   selector: 'app-encounter-edit',
   standalone: true,
@@ -64,7 +59,6 @@ export class EncounterEdit implements OnInit {
     status: 'InProgress',
   };
 
-  // Values used directly in encounter-edit.html
   get appointmentId(): number {
     return this.encounter?.appointmentId ?? 0;
   }
@@ -108,7 +102,6 @@ export class EncounterEdit implements OnInit {
   loadEncounter(): void {
     this.isLoading = true;
     this.errorMessage = '';
-    this.successMessage = '';
 
     this.api.get<Encounter>(`Encounters/${this.encounterId}`).subscribe({
       next: (response) => {
@@ -137,6 +130,8 @@ export class EncounterEdit implements OnInit {
   updateEncounter(): void {
     this.errorMessage = '';
     this.successMessage = '';
+
+    if (this.isSaving) return;
 
     if (!this.encounterId || !this.encounter) {
       this.errorMessage = 'Encounter details are not available.';
@@ -184,17 +179,16 @@ export class EncounterEdit implements OnInit {
 
     this.isSaving = true;
 
-    this.api.put<UpdateEncounterResponse>(`Encounters/${this.encounterId}`, request).subscribe({
-      next: (response) => {
-        this.successMessage = response?.message || 'Encounter updated successfully.';
-
-        if (response?.data) {
-          this.encounter = response.data;
-        }
-
+    this.api.put<string>(`Encounters/${this.encounterId}`, request).subscribe({
+      next: () => {
+        this.successMessage = 'Encounter updated successfully.';
         this.isSaving = false;
+
+        this.loadEncounter();
       },
       error: (error) => {
+        console.error('Encounter update error:', error);
+
         this.errorMessage =
           error?.error?.message || error?.message || 'Unable to update encounter.';
 
